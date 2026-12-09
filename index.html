@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creative Dev Studio — Tablero de Productividad</title>
+  <meta
+    name="description"
+    content="Tablero de productividad minimalista en lienzo oscuro para desarrolladores que dibujan."
+  />
+  <meta name="theme-color" content="#010102" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-bar-inner">
+        <div class="brand-row">
+          <div class="brand-group">
+            <span class="eyebrow brand-eyebrow">ESTUDIO CREATIVO</span>
+            <h1 class="headline brand-title">Creative Dev Studio</h1>
+          </div>
+          <button
+            type="button"
+            id="sync-status-btn"
+            class="sync-status-btn mobile-sync-btn"
+            aria-expanded="false"
+            aria-controls="cloud-panel"
+          >
+            <span id="sync-dot" class="sync-dot" aria-hidden="true"></span>
+            <span id="sync-label">Local</span>
+          </button>
+        </div>
+
+        <nav class="header-meta" aria-label="Resumen de jornada">
+          <time id="current-date" class="system-date" datetime=""></time>
+          <div id="progress-badge" class="progress-badge" aria-live="polite">
+            <span class="progress-dot" aria-hidden="true"></span>
+            <span id="progress-text">Hábitos: 0/4</span>
+          </div>
+          <button type="button" id="install-app-btn" class="sync-status-btn install-app-btn" hidden>
+            Instalar app
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <section id="cloud-panel" class="cloud-panel" aria-labelledby="cloud-heading" hidden>
+      <div class="cloud-panel-inner">
+        <div class="cloud-card">
+          <div class="cloud-panel-head">
+            <div>
+              <span class="eyebrow">SINCRONIZACIÓN · SUPABASE</span>
+              <h2 id="cloud-heading" class="section-title">Tu cuenta en PC y celular</h2>
+            </div>
+            <button type="button" id="close-cloud-panel-btn" class="btn-secondary compact-pill">
+              Cerrar
+            </button>
+          </div>
+
+          <form id="cloud-auth-form" class="cloud-auth-form" novalidate>
+            <div class="cloud-auth-grid">
+              <div>
+                <label for="cloud-email" class="sr-only">Correo electrónico</label>
+                <input
+                  id="cloud-email"
+                  type="email"
+                  class="text-input"
+                  placeholder="tu@correo.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+              <div>
+                <label for="cloud-password" class="sr-only">Contraseña</label>
+                <input
+                  id="cloud-password"
+                  type="password"
+                  class="text-input"
+                  placeholder="Contraseña (mín. 6 caracteres)"
+                  minlength="6"
+                  autocomplete="current-password"
+                />
+              </div>
+            </div>
+            <div class="cloud-auth-actions">
+              <button type="submit" id="cloud-signin-btn" class="btn-primary">
+                Iniciar sesión
+              </button>
+              <button type="button" id="cloud-signup-btn" class="btn-secondary">
+                Crear cuenta
+              </button>
+              <button type="button" id="cloud-magic-btn" class="btn-secondary cloud-magic-btn">
+                Enviar enlace mágico al correo
+              </button>
+            </div>
+          </form>
+
+          <div id="cloud-session-box" class="cloud-session-box" hidden>
+            <div class="cloud-session-info">
+              <span class="body-sm">Conectado como <strong id="cloud-user-email"></strong></span>
+              <span id="cloud-last-sync" class="eyebrow">Sin sincronizar aún</span>
+            </div>
+            <div class="cloud-session-actions">
+              <button type="button" id="cloud-sync-now-btn" class="btn-primary">
+                Sincronizar ahora
+              </button>
+              <button type="button" id="cloud-signout-btn" class="btn-secondary">
+                Cerrar sesión
+              </button>
+            </div>
+          </div>
+
+          <p id="cloud-feedback" class="body-sm cloud-feedback" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="mobile-tabs-wrap">
+      <nav class="mobile-tabs" role="tablist" aria-label="Secciones del tablero">
+        <button
+          type="button"
+          class="mobile-tab-btn is-active"
+          role="tab"
+          aria-selected="true"
+          data-tab="focus"
+        >
+          Enfoque
+        </button>
+        <button
+          type="button"
+          class="mobile-tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-tab="library"
+        >
+          Referencias
+        </button>
+        <button
+          type="button"
+          class="mobile-tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-tab="progress"
+        >
+          Progreso
+        </button>
+        <button
+          type="button"
+          class="mobile-tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-tab="journal"
+        >
+          Diario
+        </button>
+      </nav>
+    </div>
+
+    <section class="welcome-wrap" aria-labelledby="welcome-heading">
+      <div id="welcome-banner" class="panel-card welcome-banner">
+        <div class="welcome-top">
+          <div class="welcome-copy">
+            <span id="welcome-eyebrow" class="eyebrow">BIENVENIDA · TUS PRIORIDADES</span>
+            <h2 id="welcome-heading" class="section-title">¡Bienvenido de vuelta!</h2>
+            <p id="welcome-subtitle" class="body-sm welcome-subtitle">
+              Aquí tienes lo que dejaste anotado para enfocarte hoy.
+            </p>
+          </div>
+          <button type="button" id="welcome-journal-btn" class="btn-secondary compact-pill">
+            Escribir en Diario
+          </button>
+        </div>
+        <div id="welcome-priorities" class="welcome-priorities" aria-live="polite">
+          <!-- Prioridades acumuladas desde el Diario -->
+        </div>
+      </div>
+    </section>
+
+    <main class="dashboard-grid" data-active-tab="focus">
+      <div class="left-column">
+        <!-- Módulo A: Temporizador Dual -->
+        <section
+          class="panel-card timer-module"
+          aria-labelledby="timer-heading"
+          data-mode="code"
+        >
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">MÓDULO A · ENFOQUE</span>
+              <h2 id="timer-heading" class="section-title">Temporizador Dual</h2>
+            </div>
+            <span id="timer-status" class="timer-status" aria-live="polite">Listo</span>
+          </div>
+
+          <div class="mode-toggle-bar" role="tablist" aria-label="Modo del temporizador">
+            <button
+              type="button"
+              id="mode-code-btn"
+              class="mode-btn is-active"
+              role="tab"
+              aria-selected="true"
+              data-mode="code"
+            >
+              Modo Código
+            </button>
+            <button
+              type="button"
+              id="mode-drawing-btn"
+              class="mode-btn"
+              role="tab"
+              aria-selected="false"
+              data-mode="drawing"
+            >
+              Modo Dibujo
+            </button>
+          </div>
+
+          <div class="preset-row" id="preset-row" aria-label="Duraciones predefinidas">
+            <!-- Renderizado dinámico según el modo -->
+          </div>
+
+          <form id="custom-timer-form" class="custom-timer-form" novalidate>
+            <label for="custom-timer-minutes" class="custom-timer-label">Personalizar</label>
+            <div class="custom-timer-controls">
+              <input
+                id="custom-timer-minutes"
+                type="number"
+                class="text-input custom-timer-input"
+                min="1"
+                max="240"
+                inputmode="numeric"
+                value="25"
+                aria-label="Minutos personalizados del temporizador"
+                required
+              />
+              <span class="custom-timer-unit" aria-hidden="true">min</span>
+              <button type="submit" id="custom-timer-apply-btn" class="btn-secondary compact-pill">
+                Aplicar
+              </button>
+            </div>
+          </form>
+
+          <div class="timer-readout-wrap">
+            <div
+              id="timer-display"
+              class="timer-display"
+              role="timer"
+              aria-live="off"
+              aria-label="Tiempo restante"
+            >
+              25:00
+            </div>
+            <p id="timer-mode-hint" class="body-sm timer-hint">
+              Sesión de programación profunda
+            </p>
+          </div>
+
+          <div class="timer-actions">
+            <button type="button" id="timer-start-btn" class="btn-primary">
+              Iniciar
+            </button>
+            <button type="button" id="timer-pause-btn" class="btn-secondary" disabled>
+              Pausar
+            </button>
+            <button type="button" id="timer-reset-btn" class="btn-secondary">
+              Reiniciar
+            </button>
+          </div>
+        </section>
+
+        <!-- Módulo B: Registro de Hábitos Diarios -->
+        <section class="panel-card habits-module" aria-labelledby="habits-heading">
+          <div class="section-header">
+            <div>
+              <span class="eyebrow">MÓDULO B · CONSTANCIA</span>
+              <h2 id="habits-heading" class="section-title">Hábitos Diarios</h2>
+            </div>
+            <span id="habits-counter" class="eyebrow habits-counter">0 / 4</span>
+          </div>
+
+          <form id="habit-form" class="habit-form" novalidate>
+            <div class="habit-form-row">
+              <label for="habit-input" class="sr-only">Añadir nuevo hábito</label>
+              <input
+                id="habit-input"
+                type="text"
+                class="text-input"
+                placeholder="Nuevo hábito..."
+                maxlength="80"
+                autocomplete="off"
+                required
+              />
+              <button type="submit" id="habit-add-btn" class="btn-secondary add-btn">
+                Añadir
+              </button>
+            </div>
+            <div
+              id="habit-days-picker"
+              class="habit-days-picker"
+              role="group"
+              aria-label="Días de la semana para el nuevo hábito"
+            >
+              <button type="button" class="day-pick-btn is-active" data-day="1" aria-pressed="true" title="Lunes">L</button>
+              <button type="button" class="day-pick-btn is-active" data-day="2" aria-pressed="true" title="Martes">M</button>
+              <button type="button" class="day-pick-btn is-active" data-day="3" aria-pressed="true" title="Miércoles">X</button>
+              <button type="button" class="day-pick-btn is-active" data-day="4" aria-pressed="true" title="Jueves">J</button>
+              <button type="button" class="day-pick-btn is-active" data-day="5" aria-pressed="true" title="Viernes">V</button>
+              <button type="button" class="day-pick-btn is-active" data-day="6" aria-pressed="true" title="Sábado">S</button>
+              <button type="button" class="day-pick-btn is-active" data-day="0" aria-pressed="true" title="Domingo">D</button>
+            </div>
+          </form>
+
+          <div
+            id="habit-day-filter"
+            class="habit-day-filter"
+            role="group"
+            aria-label="Filtrar hábitos por día de la semana"
+          >
+            <button type="button" class="habit-filter-pill is-active" data-filter="today" aria-pressed="true">Hoy</button>
+            <button type="button" class="habit-filter-pill" data-filter="1" aria-pressed="false">Lun</button>
+            <button type="button" class="habit-filter-pill" data-filter="2" aria-pressed="false">Mar</button>
+            <button type="button" class="habit-filter-pill" data-filter="3" aria-pressed="false">Mié</button>
+            <button type="button" class="habit-filter-pill" data-filter="4" aria-pressed="false">Jue</button>
+            <button type="button" class="habit-filter-pill" data-filter="5" aria-pressed="false">Vie</button>
+            <button type="button" class="habit-filter-pill" data-filter="6" aria-pressed="false">Sáb</button>
+            <button type="button" class="habit-filter-pill" data-filter="0" aria-pressed="false">Dom</button>
+            <button type="button" class="habit-filter-pill" data-filter="all" aria-pressed="false">Todos</button>
+          </div>
+
+          <ul id="habit-list" class="habit-list" aria-label="Lista de hábitos diarios">
+            <!-- Renderizado dinámico desde localStorage -->
+          </ul>
+        </section>
+      </div>
+
+      <div class="right-column">
+        <!-- Módulo C: Biblioteca de Referencias -->
+        <section class="panel-card library-module" aria-labelledby="library-heading">
+        <div class="section-header library-header">
+          <div>
+            <span class="eyebrow">MÓDULO C · RECURSOS</span>
+            <h2 id="library-heading" class="section-title">Biblioteca de Referencias</h2>
+          </div>
+          <button
+            type="button"
+            id="toggle-add-bookmark-btn"
+            class="btn-secondary compact-pill"
+            aria-expanded="false"
+            aria-controls="bookmark-form"
+          >
+            + Nuevo enlace
+          </button>
+        </div>
+
+        <form id="bookmark-form" class="bookmark-form" hidden novalidate>
+          <div class="bookmark-form-grid">
+            <div>
+              <label for="bookmark-title" class="sr-only">Título del enlace</label>
+              <input
+                id="bookmark-title"
+                type="text"
+                class="text-input"
+                placeholder="Título (ej. PoseManiacs)"
+                maxlength="70"
+                required
+              />
+            </div>
+            <div>
+              <label for="bookmark-url" class="sr-only">URL del enlace</label>
+              <input
+                id="bookmark-url"
+                type="url"
+                class="text-input"
+                placeholder="https://..."
+                required
+              />
+            </div>
+            <div>
+              <label for="bookmark-tag" class="sr-only">Etiqueta</label>
+              <select id="bookmark-tag" class="text-input select-input">
+                <option value="#code">#code</option>
+                <option value="#drawing">#drawing</option>
+                <option value="#ref">#ref</option>
+                <option value="#tools">#tools</option>
+              </select>
+            </div>
+          </div>
+          <div class="bookmark-form-actions">
+            <button type="submit" class="btn-primary compact-pill">Guardar recurso</button>
+            <button type="button" id="cancel-bookmark-btn" class="btn-secondary compact-pill">
+              Cancelar
+            </button>
+          </div>
+        </form>
+
+        <div class="library-controls">
+          <div class="search-wrap">
+            <svg
+              class="search-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="search-input" class="sr-only">Buscar referencias por título o etiqueta</label>
+            <input
+              id="search-input"
+              type="search"
+              class="search-input"
+              placeholder="Buscar por título o etiqueta (#code, #drawing...)"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="tag-filters" id="tag-filters" role="group" aria-label="Filtrar por etiqueta">
+            <button type="button" class="filter-pill is-active" data-tag="all" aria-pressed="true">
+              Todas
+            </button>
+            <button type="button" class="filter-pill tag-code" data-tag="#code" aria-pressed="false">
+              #code
+            </button>
+            <button type="button" class="filter-pill tag-drawing" data-tag="#drawing" aria-pressed="false">
+              #drawing
+            </button>
+            <button type="button" class="filter-pill tag-ref" data-tag="#ref" aria-pressed="false">
+              #ref
+            </button>
+            <button type="button" class="filter-pill tag-tools" data-tag="#tools" aria-pressed="false">
+              #tools
+            </button>
+          </div>
+        </div>
+
+        <div id="library-count" class="body-sm library-count" aria-live="polite"></div>
+
+        <div id="reference-grid" class="reference-grid">
+          <!-- Tarjetas renderizadas dinámicamente -->
+        </div>
+        </section>
+
+        <!-- Módulo D: Registro en el Tiempo -->
+        <section class="panel-card history-module" aria-labelledby="history-heading">
+          <div class="section-header history-header">
+            <div>
+              <span class="eyebrow">MÓDULO D · HISTORIAL</span>
+              <h2 id="history-heading" class="section-title">Registro en el Tiempo</h2>
+            </div>
+            <div class="history-header-actions">
+              <button
+                type="button"
+                id="toggle-manual-session-btn"
+                class="btn-secondary compact-pill"
+                aria-expanded="false"
+                aria-controls="manual-session-form"
+              >
+                + Registrar sesión
+              </button>
+            </div>
+          </div>
+
+          <form id="manual-session-form" class="bookmark-form" hidden novalidate>
+            <div class="manual-session-grid">
+              <div>
+                <label for="manual-session-mode" class="sr-only">Disciplina</label>
+                <select id="manual-session-mode" class="text-input select-input">
+                  <option value="code">Modo Código</option>
+                  <option value="drawing">Modo Dibujo</option>
+                </select>
+              </div>
+              <div>
+                <label for="manual-session-minutes" class="sr-only">Duración en minutos</label>
+                <input
+                  id="manual-session-minutes"
+                  type="number"
+                  class="text-input"
+                  min="1"
+                  max="480"
+                  value="25"
+                  placeholder="Minutos"
+                  required
+                />
+              </div>
+              <div>
+                <label for="manual-session-label" class="sr-only">Nota o bloque</label>
+                <input
+                  id="manual-session-label"
+                  type="text"
+                  class="text-input"
+                  maxlength="60"
+                  placeholder="Etiqueta (ej. Práctica offline)"
+                />
+              </div>
+            </div>
+            <div class="bookmark-form-actions">
+              <button type="submit" class="btn-primary compact-pill">Guardar en historial</button>
+              <button type="button" id="cancel-manual-session-btn" class="btn-secondary compact-pill">
+                Cancelar
+              </button>
+            </div>
+          </form>
+
+          <div class="kpi-grid" aria-label="Resumen acumulado">
+            <div class="kpi-card">
+              <span class="eyebrow">RACHA ACTUAL</span>
+              <strong id="kpi-streak" class="kpi-value">0 días</strong>
+              <span class="kpi-sub">Con actividad diaria</span>
+            </div>
+            <div class="kpi-card">
+              <span class="eyebrow">TIEMPO CÓDIGO</span>
+              <strong id="kpi-code-mins" class="kpi-value kpi-code">0 min</strong>
+              <span id="kpi-code-today" class="kpi-sub">Hoy: 0 min</span>
+            </div>
+            <div class="kpi-card">
+              <span class="eyebrow">TIEMPO DIBUJO</span>
+              <strong id="kpi-drawing-mins" class="kpi-value kpi-drawing">0 min</strong>
+              <span id="kpi-drawing-today" class="kpi-sub">Hoy: 0 min</span>
+            </div>
+            <div class="kpi-card">
+              <span class="eyebrow">SESIONES</span>
+              <strong id="kpi-sessions" class="kpi-value">0</strong>
+              <span id="kpi-habits-avg" class="kpi-sub">Días activos: 0</span>
+            </div>
+          </div>
+
+          <div class="history-left-col">
+            <div class="history-subsection history-chart-sub">
+              <div class="subsection-head chart-head">
+                <div>
+                  <span class="eyebrow">MEJORA Y CONSTANCIA · 14 DÍAS</span>
+                </div>
+                <span id="chart-trend-badge" class="eyebrow chart-trend-badge">Sin datos aún</span>
+              </div>
+              <div class="chart-card">
+                <div class="chart-legend" aria-hidden="true">
+                  <span class="legend-item"><span class="legend-swatch swatch-code"></span>Código</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-drawing"></span>Dibujo</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-habits"></span>Constancia (%)</span>
+                </div>
+                <div id="progress-chart" class="progress-chart" role="img" aria-label="Gráfica de mejora y constancia de los últimos 14 días">
+                  <!-- SVG + barras renderizadas dinámicamente -->
+                </div>
+              </div>
+            </div>
+
+            <div class="history-subsection history-detail-sub">
+              <div class="subsection-head">
+                <span class="eyebrow">DETALLE DEL DÍA SELECCIONADO</span>
+                <span id="history-feedback" class="body-sm history-feedback" aria-live="polite"></span>
+              </div>
+              <div id="day-detail-box" class="day-detail-box" aria-live="polite">
+                <!-- Detalle del día seleccionado -->
+              </div>
+            </div>
+          </div>
+
+          <div class="history-subsection history-log-sub">
+            <div class="subsection-head">
+              <span class="eyebrow">BITÁCORA DE SESIONES RECIENTES</span>
+              <span id="sessions-total-badge" class="eyebrow">0 REGISTROS</span>
+            </div>
+            <ul id="session-log-list" class="session-log-list" aria-label="Sesiones completadas recientes">
+              <!-- Sesiones renderizadas dinámicamente -->
+            </ul>
+          </div>
+        </section>
+
+        <!-- Módulo E: Diario Nocturno -->
+        <section class="panel-card journal-module" aria-labelledby="journal-heading">
+          <div class="section-header journal-header">
+            <div>
+              <span class="eyebrow">MÓDULO E · CIERRE DEL DÍA</span>
+              <h2 id="journal-heading" class="section-title">Diario Personal</h2>
+            </div>
+            <button type="button" id="journal-prompt-btn" class="btn-secondary compact-pill">
+              Idea para escribir
+            </button>
+          </div>
+
+          <div id="journal-day-context" class="journal-day-context" aria-live="polite">
+            Hoy: 0/4 hábitos · 0 min código · 0 min dibujo
+          </div>
+
+          <form id="journal-form" class="journal-editor-col" novalidate>
+            <div
+              id="journal-mood-picker"
+              class="journal-mood-picker"
+              role="group"
+              aria-label="Cómo te sentiste hoy"
+            >
+              <button type="button" class="mood-pill is-active" data-mood="enfocado" aria-pressed="true">
+                Enfocado
+              </button>
+              <button type="button" class="mood-pill" data-mood="creativo" aria-pressed="false">
+                Creativo
+              </button>
+              <button type="button" class="mood-pill" data-mood="constante" aria-pressed="false">
+                Constante
+              </button>
+              <button type="button" class="mood-pill" data-mood="cansado" aria-pressed="false">
+                Cansado
+              </button>
+            </div>
+
+            <div>
+              <label for="journal-title" class="sr-only">Título de tu día (opcional)</label>
+              <input
+                id="journal-title"
+                type="text"
+                class="text-input"
+                placeholder="Título de tu día (opcional)..."
+                maxlength="90"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="journal-textarea-wrap">
+              <label for="journal-content" class="sr-only">Escribe sobre tu día</label>
+              <textarea
+                id="journal-content"
+                class="journal-textarea"
+                rows="8"
+                placeholder="¿Cómo estuvo tu día hoy? Cuéntame qué hiciste, cómo te sentiste o qué aprendiste..."
+                maxlength="6000"
+                required
+              ></textarea>
+            </div>
+
+            <div class="journal-closing-grid">
+              <div>
+                <label for="journal-highlight" class="journal-field-label">Lo mejor de hoy</label>
+                <input
+                  id="journal-highlight"
+                  type="text"
+                  class="text-input"
+                  placeholder="Un logro o momento bueno..."
+                  maxlength="140"
+                  autocomplete="off"
+                />
+              </div>
+              <div>
+                <label for="journal-tomorrow" class="journal-field-label">Prioridad para mañana</label>
+                <input
+                  id="journal-tomorrow"
+                  type="text"
+                  class="text-input"
+                  placeholder="Lo primero en lo que te enfocarás..."
+                  maxlength="140"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="journal-editor-footer">
+              <div class="journal-meta-status">
+                <span id="journal-word-count" class="eyebrow">0 PALABRAS</span>
+                <span id="journal-feedback" class="body-sm journal-feedback" aria-live="polite"></span>
+              </div>
+              <div class="journal-form-actions">
+                <button
+                  type="button"
+                  id="journal-cancel-edit-btn"
+                  class="btn-secondary compact-pill"
+                  hidden
+                >
+                  Cancelar
+                </button>
+                <button type="submit" id="journal-save-btn" class="btn-primary compact-pill">
+                  Guardar página
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="journal-entries-col">
+            <div class="subsection-head">
+              <span class="eyebrow">PÁGINAS ANTERIORES</span>
+              <span id="journal-total-badge" class="eyebrow">0 ENTRADAS</span>
+            </div>
+            <div>
+              <label for="journal-search" class="sr-only">Buscar en tu diario</label>
+              <input
+                id="journal-search"
+                type="search"
+                class="text-input journal-search-input"
+                placeholder="Buscar en tus días anteriores..."
+                autocomplete="off"
+              />
+            </div>
+            <div id="journal-list" class="journal-list" aria-label="Entradas del diario">
+              <!-- Entradas renderizadas dinámicamente -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
